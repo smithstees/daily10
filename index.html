@@ -119,7 +119,7 @@ P.forEach(s=>{if(s[1]==='ctx')mc('read','th','What point of view is this?','Firs
 })();
 
 const $=s=>document.querySelector(s),app=$('#app');
-let S=JSON.parse(localStorage.getItem('d10')||'{"days":{},"stats":{},"seen":{},"api":"","write":[],"miss":[]}');S.miss=S.miss||[];
+let S=JSON.parse(localStorage.getItem('d10')||'{"days":{},"stats":{},"seen":{},"api":"daily10.smithconsolidatedllc.workers.dev","write":[],"miss":[]}');S.miss=S.miss||[];
 const save=()=>localStorage.setItem('d10',JSON.stringify(S));
 const today=()=>new Date().toISOString().slice(0,10);
 function streak(){let n=0,d=new Date();while(true){const k=d.toISOString().slice(0,10);if(S.days[k])n++;else if(k!==today())break;d.setDate(d.getDate()-1);if(n>400)break}return n}
