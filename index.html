@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1226"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>Daily 10</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1200px 600px at 10% -10%,#3b2a8c 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#0e7a8a 0,transparent 55%),#0f1226;color:#eef0ff;min-height:100vh;padding:env(safe-area-inset-top) 16px 90px}
+.wrap{max-width:520px;margin:0 auto;padding-top:18px}
+h1{font-size:26px;margin:4px 0}h2{font-size:19px;margin:0 0 8px}
+.sub{color:#a9b0e0;font-size:14px}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:18px;margin:14px 0;backdrop-filter:blur(8px)}
+.btn{width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:700;color:#0f1226;background:linear-gradient(90deg,#7cf0c8,#6fb7ff);margin-top:10px}
+.btn.ghost{background:rgba(255,255,255,.1);color:#eef0ff}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#eef0ff;font-size:16px}
+.opt.right{border-color:#4be3a0;background:rgba(75,227,160,.18)}.opt.wrong{border-color:#ff6b86;background:rgba(255,107,134,.18)}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);margin-right:6px;text-transform:uppercase;letter-spacing:.5px}
+.hack{border-left:4px solid #ffd166;background:rgba(255,209,102,.12);padding:10px 12px;border-radius:10px;margin-top:10px;font-size:15px}
+.bar{height:10px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#7cf0c8,#6fb7ff)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.streak{font-size:34px;font-weight:800}
+textarea,input{width:100%;border-radius:14px;border:1.5px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#fff;padding:12px;font-size:16px;font-family:inherit}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(15,18,38,.92);backdrop-filter:blur(12px);padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.1)}
+nav button{flex:1;background:none;border:0;color:#a9b0e0;font-size:12px;padding:8px}nav button.on{color:#7cf0c8;font-weight:700}
+nav span{display:block;font-size:20px}
+.p{white-space:pre-wrap;line-height:1.5;font-size:16px}
+</style></head><body><div class="wrap" id="app"></div>
+<nav><button data-t="today" class="on"><span>🏠</span>Today</button><button data-t="write"><span>✍️</span>Write</button><button data-t="hacks"><span>⚡</span>Hacks</button><button data-t="iready"><span>🎯</span>i-Ready</button><button data-t="prog"><span>📈</span>Progress</button></nav>
+<script>
+const Q=[
+{a:'math',h:'f',q:'A table shows (x, y): (1,3) (2,5) (2,7) (4,9). Is y a function of x?',o:['Yes, every x is used','No, x = 2 has two different y values','Yes, y keeps increasing','No, the points are not in a line'],c:1,e:'The same input (2) gives two outputs (5 and 7).'},
+{a:'math',h:'s',q:'A gym charges y = 4x + 12 dollars for x games played. What does the 12 mean?',o:['Cost per game','Games per month','Starting fee when x = 0','Total after 12 games'],c:2,e:'The number added on its own is the starting value (y-intercept).'},
+{a:'math',h:'eq',q:'Plan A: $10 plus $4 per visit. Plan B: $6 per visit. After how many visits is the cost the same?',o:['2','5','10','4'],c:1,e:'10 + 4x = 6x gives x = 5. You can also plug each answer in.'},
+{a:'math',h:'py',q:'A 13 ft ladder leans on a wall. Its foot is 5 ft from the wall. How high does it reach?',o:['8 ft','12 ft','14 ft','18 ft'],c:1,e:'13 is the longest side, so subtract: 169 - 25 = 144, and the square root is 12.'},
+{a:'math',h:'py',q:'A rectangular court is 6 m by 8 m. How long is the diagonal?',o:['7 m','10 m','14 m','48 m'],c:1,e:'The diagonal is the longest side, so add the squares: 36 + 64 = 100, and the square root is 10.'},
+{a:'math',h:'u',q:'Player A made 9 of 12 shots. Player B made 14 of 20. Who has the higher shooting percentage?',o:['A (75%)','B (70%)','They are tied','Cannot tell'],c:0,e:'Turn each into a unit rate: 9/12 = 0.75 and 14/20 = 0.70.'},
+{a:'math',h:'t',q:'The point (3, -2) is reflected over the x-axis. Where does it land?',o:['(-3, -2)','(3, 2)','(-3, 2)','(2, 3)'],c:1,e:'A flip over the x-axis changes only the sign of y.'},
+{a:'math',h:'sn',q:'What is (4.5 x 10^6) x (2 x 10^3)?',o:['9 x 10^9','6.5 x 10^9','9 x 10^18','9 x 10^3'],c:0,e:'Multiply the numbers (4.5 x 2 = 9) and add the exponents (6 + 3 = 9).'},
+{a:'math',h:'v',q:'A cylinder has radius 2 cm and height 10 cm. What is its volume?',o:['20π','40π','100π','200π'],c:1,e:'V = π r² h = π x 4 x 10 = 40π.'},
+{a:'sci',h:'fw',q:'In a food web, grass → mouse → hawk. If most hawks leave, what happens first?',o:['Grass increases','Mouse numbers increase','Mice starve right away','Hawks adapt'],c:1,e:'Remove the predator and its prey goes up.'},
+{a:'sci',h:'cc',q:'Wood burns and leaves ash and smoke. What kind of change is this?',o:['Physical, because the wood got smaller','Chemical, because new substances formed','Physical, because it heated up','Chemical, because it changed shape'],c:1,e:'New substances means a chemical change.'},
+{a:'sci',h:'ev',q:'Dark moths became common after trees were darkened by soot. Best explanation?',o:['Moths decided to turn dark','Dark moths were hidden better, survived, and had more offspring','Moths needed to be dark','Soot changed the moths DNA'],c:1,e:'Natural selection: survival and reproduction of the better-suited. Organisms never choose or need to change.'},
+{a:'sci',h:'vi',q:'Which best prevents a virus such as the flu?',o:['An antibiotic after you are sick','A vaccine','Washing the virus with soap only','Drinking more water'],c:1,e:'Viruses are prevented by vaccines. Antibiotics only work on bacteria.'},
+{a:'sci',h:'cm',q:'In a closed container, 10 g of A reacts with 6 g of B. How much product forms?',o:['4 g','10 g','16 g','60 g'],c:2,e:'Conservation of mass: the mass before equals the mass after.'},
+{a:'sci',h:'wc',q:'What energy source drives evaporation in the water cycle?',o:['Wind','The Moon','The Sun','Ocean salt'],c:2,e:'The Sun supplies the heat.'},
+{a:'sci',h:'er',q:'Rock fragments are picked up and carried away by a river. This is...',o:['Weathering','Erosion','Deposition','Melting'],c:1,e:'Weathering breaks it. Erosion moves it. Deposition drops it.'},
+{a:'sci',h:'fw',q:'In the web grass → rabbit → fox, what does the arrow from grass to rabbit mean?',o:['Grass eats the rabbit','The rabbit eats grass; energy goes to the rabbit','Rabbits make grass','The rabbit is bigger'],c:1,e:'Arrows point to the eater, the direction energy flows.'},
+{a:'sci',h:'dn',q:'A rock has mass 20 g and volume 4 cm³. What is its density, and will it sink in water (1 g/cm³)?',o:['5 g/cm³, sinks','5 g/cm³, floats','0.2 g/cm³, sinks','80 g/cm³, floats'],c:0,e:'Density = mass ÷ volume = 5. More than 1 means it sinks.'},
+{a:'read',h:'ctx',q:'"The soup was so scalding that Mia waited ten minutes before eating it." What does scalding mean?',o:['Very hot','Very salty','Very old','Very thin'],c:0,e:'Her waiting is the context clue.'},
+{a:'read',h:'rt',q:'Philanthropy comes from phil (love) + anthropos (human). It most likely means...',o:['Fear of people','Love of humanity, helping others','Study of words','Rule by the people'],c:1,e:'Roots show the meaning. Phil = love.'},
+{a:'read',h:'rt',q:'Autocracy uses the suffix -cracy. It means...',o:['A form of a chemical','Rule by one person','The state of being a child','Many rulers'],c:1,e:'-cracy = rule by. Auto = self.'},
+{a:'read',h:'rt',q:'Sailors circumnavigated the island. What did they do?',o:['Sailed around it','Sailed against it','Sailed half way','Sailed beyond it'],c:0,e:'circum- means around.'},
+{a:'read',h:'cn',q:'Which word has the MOST negative feeling?',o:['Curious','Interested','Nosy','Inquisitive'],c:2,e:'Nosy carries a negative connotation. The others are neutral or positive.'},
+{a:'read',h:'th',p:'Jada missed her first ten free throws in the gym. Instead of leaving, she kept shooting until her sneakers squeaked the last time that night. By Friday she hit six in a row.',q:'Which detail BEST supports the theme "Practice pays off"?',o:['Jada was in the gym','Her sneakers squeaked','She kept shooting and hit six in a row by Friday','She missed her first ten'],c:2,e:'Evidence for a theme must show the lesson happening (effort, then success).'},
+{a:'read',h:'sum',p:'The city planted 500 trees along Main Street. Heat dropped by up to five degrees on the block, and shop owners reported more customers walking by.',q:'Which is the best objective summary?',o:['Planting trees was a brilliant idea','The city planted trees, which lowered heat and brought more shoppers','Main Street has shops','Trees are better than buildings'],c:1,e:'A summary has the key facts only. Skip opinion and extreme words.'},
+{a:'read',h:'inf',p:'Marcus checked his phone for the sixth time. The empty seat next to him was still empty, and the movie had started.',q:'What can you infer?',o:['Marcus loves movies','He is waiting for someone who is late','The theater is closed','Marcus is asleep'],c:1,e:'Combine clues from the text with what you know.'},
+{a:'read',h:'ctx',q:'"The coach\'s ardent support pushed the team to win." Ardent most nearly means...',o:['Passionate','Quiet','Late','Angry'],c:0,e:'Plug each choice into the sentence. Which one fits best?'}
+];
+const HACKS={f:['Function check','Same x with two different y values means NOT a function. For graphs, use the vertical line test.'],s:['Slope and y-intercept','Slope is the "per" number. The y-intercept is the "starting" amount when x = 0.'],eq:['Same-cost questions','Set the two plans equal, or plug in each answer choice.'],py:['Pythagorean','Longest side missing: ADD the squares. A short side missing: SUBTRACT.'],u:['Compare rates','Turn each into a unit rate or percent, then compare.'],t:['Transformations','Flip over x-axis changes y. Flip over y-axis changes x.'],sn:['Scientific notation','Multiply the numbers, add the exponents.'],v:['Volume','Write the formula first, then plug in and finish.'],fw:['Food webs','Arrows point to the EATER. Remove a predator and its prey goes up.'],cc:['Chemical or physical','New substance formed means chemical. Same substance, different look means physical.'],ev:['Evolution','Look for variation, survival, and offspring. Never pick "needed to" or "decided to."'],vi:['Viruses','Viruses need a host and are prevented by vaccines. Antibiotics are for bacteria.'],cm:['Conservation of mass','Mass before = mass after, in a closed system.'],wc:['Water cycle','The Sun is the engine.'],er:['Earth processes','Weathering breaks, erosion moves, deposition drops.'],dn:['Density','Mass ÷ volume. More than 1 sinks in water.'],ctx:['Vocabulary in context','Plug each answer choice into the sentence. Pick the one that fits.'],rt:['Word parts','Break the word into parts and say what each means.'],cn:['Connotation','Ask: positive, neutral or negative?'],th:['Evidence for theme','Pick the detail that shows the lesson happening.'],sum:['Summary','No opinions, no extreme words, only the main facts.'],inf:['Inference','Clues in the text plus what you know.']};
+const ALL=['Cover the choices and answer in your head first.','Cross out two wrong choices.','Never leave a blank. Guess smart.','Read the question twice. Look for NOT or EXCEPT.','Evidence questions: answer the one before first.','Read graph axes and units first.'];
+const WORDS=[['circum-','around','circumference, circumnavigate'],['counter-','against','counterargument'],['hemi-','half','hemisphere'],['poly-','many','polygon'],['ultra-','beyond, extreme','ultraviolet'],['-ic','having characteristics of','magnetic'],['-cracy','rule by','democracy'],['-hood','state of','childhood'],['-ure','action or condition','pressure'],['log/logue','word','dialogue'],['gen','family, kind','genetic'],['vid/vis','see','video, visible'],['phil','love','philosophy'],['sens/sent','feel','sensation, sentient']];
+const WP=[['Write a caption for a game-winning photo. Use one strong verb and one detail.','Strong verbs','Replace weak verbs like "got" or "went" with exact ones.'],['Describe your favorite song and why it hits. Give a reason with "because".','Reasons','Back every opinion with a reason.'],['Should phones be allowed at lunch? Take a side in 3 sentences.','Claim + reason','State a claim, then give 2 reasons.'],['Describe a moment in a game. Use two senses.','Sensory detail','Show it with sounds and sights, not just "it was exciting".'],['Explain how to do something you are good at, in 4 steps.','Transitions','Use first, next, then, finally.'],['Write a comment arguing which player is better. Include one example.','Evidence','Add a specific example or stat.'],['Rewrite: "The game was good and it was fun and we won." Make it better.','Combine sentences','Join short ideas with because, although, or while.']];
+
+(function(){
+let seed=12345;const R=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+const ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function mk(a,hk,q,right,wrong,e){const o=[String(right)];wrong.forEach(w=>{w=String(w);if(!o.includes(w))o.push(w)});let k=0;while(o.length<4){const w=String(Number(right)+(++k)*2);if(!o.includes(w))o.push(w)}
+ const t=sh(o.slice(0,4));Q.push({a,h:hk,q,o:t,c:t.indexOf(String(right)),e})}
+function mc(a,hk,q,r,w,e,p){const o=sh([r,...w]);const x={a,h:hk,q,o,c:o.indexOf(r),e};if(p)x.p=p;Q.push(x)}
+for(let i=0;i<10;i++){const m=ri(2,6),b=ri(3,15);mk('math','s',`A rec league charges y = ${m}x + ${b} dollars for x games. What is the cost for 5 games?`,m*5+b,[m*5,m+5+b,m*b+5,(m+b)*5],`Plug in x = 5: ${m}(5) + ${b} = ${m*5+b}.`)}
+for(let i=0;i<10;i++){const x1=ri(0,3),y1=ri(1,6),dx=ri(2,5),m=ri(2,5);const x2=x1+dx,y2=y1+m*dx;mk('math','s',`A line passes through (${x1}, ${y1}) and (${x2}, ${y2}). What is its slope?`,m,[m+1,dx,m*dx,m+2],`Slope = rise ÷ run = ${y2-y1} ÷ ${dx} = ${m}.`)}
+const tr=[[3,4,5],[5,12,13],[8,15,17],[6,8,10],[9,12,15],[7,24,25]];
+for(let i=0;i<10;i++){const t=tr[i%tr.length],k=i<6?1:2,[a,b,c]=t.map(v=>v*k);if(i%2===0)mk('math','py',`A right triangle has legs ${a} and ${b}. How long is the hypotenuse?`,c,[a+b,c+1,b-a,c-1],`Long side missing: add the squares. ${a*a} + ${b*b} = ${c*c}, so ${c}.`);else mk('math','py',`A ${c} ft ramp is the hypotenuse of a right triangle. One leg is ${a} ft. What is the other leg?`,b,[c-a,c+a,b+1,b-1],`A short side is missing: subtract the squares. ${c*c} - ${a*a} = ${b*b}, so ${b}.`)}
+for(let i=0;i<8;i++){const a1=ri(2,5),r2=a1+ri(1,3),n=ri(3,8),fee=(r2-a1)*n;mk('math','eq',`Plan A: $${fee} plus $${a1} per visit. Plan B: $${r2} per visit. After how many visits do they cost the same?`,n,[n+1,n-1,fee,a1+r2],`${fee} + ${a1}x = ${r2}x, so ${fee} = ${r2-a1}x and x = ${n}.`)}
+for(let i=0;i<8;i++){const x=ri(2,8),y=ri(2,8),s=['x-axis','y-axis'][i%2];const ans=s==='x-axis'?`(${x}, ${-y})`:`(${-x}, ${y})`;mk('math','t',`Point (${x}, ${y}) is reflected over the ${s}. Where does it land?`,ans,[`(${-x}, ${-y})`,s==='x-axis'?`(${-x}, ${y})`:`(${x}, ${-y})`,`(${y}, ${x})`],`A flip over the ${s} changes the sign of ${s==='x-axis'?'y':'x'} only.`)}
+for(let i=0;i<8;i++){const a=ri(2,9),b=ri(2,9),e1=ri(2,7),e2=ri(2,6);mk('math','sn',`(${a} x 10^${e1}) x (${b} x 10^${e2}). What power of 10 is in the answer? (Ignore any carrying.)`,`10^${e1+e2}`,[`10^${e1*e2}`,`10^${e1+e2+1}`,`10^${Math.abs(e1-e2)}`],`Multiplying powers of 10: add the exponents, ${e1} + ${e2} = ${e1+e2}.`)}
+for(let i=0;i<6;i++){const r=ri(2,6),hh=ri(3,12);mk('math','v',`A cylinder has radius ${r} and height ${hh}. In terms of π, what is its volume?`,`${r*r*hh}π`,[`${2*r*hh}π`,`${r*hh}π`,`${r*r*hh*3}π`],`V = π r² h = π x ${r*r} x ${hh} = ${r*r*hh}π.`)}
+for(let i=0;i<6;i++){const m=ri(2,5),b=ri(1,9),ys=[1,2,3,4].map(x=>m*x+b);const good=[1,2,3,4].map((x,j)=>`(${x}, ${ys[j]})`).join(' ');mc('math','f','Which set of points shows y as a function of x?',good,[`(1, ${ys[0]}) (2, ${ys[1]}) (2, ${ys[2]}) (4, ${ys[3]})`,`(1, 2) (1, 5) (3, 6) (4, 8)`,`(2, 1) (2, 4) (5, 6) (7, 8)`],'Each x must have exactly ONE y. The other sets repeat an x with a new y.')}
+const S2=[
+['fw','Every arrow in a food web points...','toward the organism that eats','away from the eater','toward the Sun only','toward decomposers only','Arrows show energy flowing into the eater.'],
+['cc','Which is a chemical change?','Iron rusting','Ice melting','Sugar dissolving in water','Paper being torn','Rust is a new substance.'],
+['cc','Which is a physical change?','Water freezing','Baking a cake','Silver tarnishing','Burning gas','The substance is still water.'],
+['ev','A bacteria population survives an antibiotic. What best explains this?','Some bacteria already had a trait that helped them survive and reproduce','Bacteria chose to resist','The antibiotic taught them','They needed to survive','Natural selection acts on traits that already exist.'],
+['vi','Which disease is caused by a virus?','Influenza','Strep throat','Salmonella food poisoning','Ringworm','Flu is viral. Strep and Salmonella are bacterial; ringworm is a fungus.'],
+['cm','4 g of hydrogen reacts with 32 g of oxygen in a closed system. Mass of water formed?','36 g','28 g','8 g','128 g','Mass in = mass out: 4 + 32.'],
+['er','Which is an example of weathering?','Frost cracking a rock','A river carrying sand','Wind dropping dust','A glacier carrying boulders','Weathering breaks rock in place.'],
+['wc','Water vapor cooling into tiny droplets in clouds is...','Condensation','Evaporation','Precipitation','Runoff','Gas to liquid is condensation.'],
+['dn','An object has mass 12 g and volume 3 cm³. Its density is...','4 g/cm³','36 g/cm³','0.25 g/cm³','9 g/cm³','Density = mass ÷ volume.'],
+['fw','A drought kills most of the grass in an ecosystem. What is most likely first?','Rabbit numbers go down','Fox numbers go up first','Rabbit numbers go up','Nothing changes','Less food means fewer consumers.'],
+['cc','Elements in the same column (group) of the periodic table usually have...','Similar properties','The same mass','The same size','The same number of protons','Groups share outer electrons, so similar behavior.'],
+['er','Which layer of Earth is liquid metal?','Outer core','Mantle','Crust','Inner core','The outer core is liquid. The inner core is solid.'],
+['wc','Which resource is renewable?','Solar energy','Coal','Natural gas','Oil','The Sun keeps shining.'],
+['ev','Similar bones in different animals suggest...','A common ancestor','They all lived together','They chose the same shape','They had the same food','Shared structures point to shared ancestry.'],
+['dn','On a distance-time graph, what shows constant speed?','A straight, slanted line','A flat line','A curve that turns up','A vertical line','Constant slope means constant speed.'],
+['vi','Which is the BEST way to slow spread of a cold virus?','Wash hands often','Take an antibiotic','Eat more sugar','Stay in the sun','Hygiene stops transmission. Antibiotics do nothing to viruses.']];
+S2.forEach(s=>mc('sci',s[0],s[1],s[2],[s[3],s[4],s[5]],s[6]));
+const R2=[
+['ctx','"The crowd was jubilant after the buzzer-beater." Jubilant most nearly means...','Joyful','Furious','Bored','Silent','A buzzer-beater and a crowd suggest celebration.'],
+['ctx','"Her reticent answer surprised us because she usually talks a lot." Reticent means...','Reserved','Loud','Honest','Detailed','"Usually talks a lot" is a contrast clue.'],
+['rt','The word polygon contains poly-. What does a polygon have?','Many sides','One side','Half a side','No sides','poly- means many.'],
+['rt','Counterargument means...','An argument against a claim','An argument for a claim','A half argument','A beyond argument','counter- means against.'],
+['rt','Hemisphere: hemi- means...','Half','Many','Around','Beyond','A hemisphere is half a sphere.'],
+['rt','Which word comes from the root sens (feel)?','Sensation','Vision','Dialogue','Genetic','sens means feel.'],
+['rt','Which word relates to the root vid/vis (see)?','Visible','Dialogue','Genetic','Philosophy','vis = see.'],
+['cn','Which word has the most positive connotation?','Frugal','Stingy','Cheap','Tightfisted','Frugal sounds careful. The others are negative.'],
+['cn','Which word is strongest?','Furious','Annoyed','Upset','Bothered','Furious shows the greatest intensity.'],
+['cn','"The simile \'sneakers squeaking like a flock of angry birds\' mainly helps the reader..."','Hear the loud, sharp noise','See the color of the gym','Learn the score','Know the coach is angry','The comparison appeals to sound.'],
+['ctx','A blog says: "Everyone knows our lunch is the worst in the state." Which word makes it an opinion?','Worst','Lunch','State','Blog','"Worst" is a judgment that cannot be proven.']];
+R2.forEach(s=>mc('read',s[0],s[1],s[2],[s[3],s[4],s[5]],s[6]));
+const P=[
+['At halftime, Dre sat alone with a towel over his head. His coach did not yell. She knelt beside him and said, "Tell me one thing you can fix." Dre looked up, took a breath, and started drawing a play on the whiteboard.','th','Which detail best shows the theme "Support helps people recover from setbacks"?','The coach knelt beside Dre and asked what he could fix','Dre sat alone','The game was at halftime','There was a whiteboard','The coach calming him is what moves him forward.'],
+['Many cities now use bike lanes. In one study, lanes reduced crashes by 20 percent. Some drivers complain that lanes slow traffic, but the study found no change in travel time.','sum','Which is the best objective summary?','Bike lanes reduced crashes by 20 percent without slowing travel time','Bike lanes are a great idea','Drivers hate bike lanes','Cities should build more roads','Stick to facts. Skip opinions.'],
+['The lab smelled faintly of vinegar. Sam wiped the counter for the third time. Whenever the door creaked, he glanced up and fidgeted with his lanyard.','inf','What can you infer about Sam?','He is nervous about something','He loves cleaning','He is angry','He is sleepy','Repeated actions suggest nerves.'],
+['"I never wanted to be the loud one," Priya said. "But being quiet at the meeting meant my idea never got heard." She stood and walked to the front.','th','Which sentence best states the theme?','Speaking up can be necessary even when it feels uncomfortable','Meetings are boring','Quiet people are always wrong','Priya likes the front of the room','Her choice shows she values being heard.'],
+['Solar panels turn sunlight into electricity. They work best in sunny places, but they still produce energy on cloudy days, just less. Costs have dropped by about 80 percent in ten years.','sum','Which is the best summary?','Solar panels make electricity from sunlight, work even on cloudy days, and are much cheaper','Solar panels are always better than oil','Clouds stop solar panels','Solar panels are new','A summary is accurate and brief.'],
+['The narrator says, "I knew Lena would lie to protect him." The story is told by a character using the word I.','ctx','What point of view is this?','First person','Third-person omniscient','Second person','No narrator','"I" shows first person.']];
+P.forEach(s=>{if(s[1]==='ctx')mc('read','th','What point of view is this?','First person',['Third-person omniscient','Second person','Third-person limited'],'"I" shows first person.',s[0]);else mc('read',s[1],s[2],s[3],[s[4],s[5],s[6]],s[7],s[0])});
+[['Describe a basketball play in one sentence using a strong verb.','Strong verbs','Choose exact verbs.'],['Write a review of a song in 3 sentences with one reason.','Reasons','Because makes opinions stronger.'],['Write two sentences, then combine them into one using "although".','Combine sentences','Join ideas.'],['Convince a friend to try a new sport. Use one fact.','Evidence','Facts beat opinions.'],['Write a caption, then rewrite it with a sensory detail.','Sensory detail','Show, do not tell.'],['Introduce a topic with a hook, then state your claim.','Claim','A claim is your main point.'],['Rewrite a boring sentence by changing its first word.','Sentence variety','Vary how sentences start.'],['Write a paragraph and end it with a closing sentence.','Conclusion','Wrap up your idea.'],['Link two ideas with however, therefore, or for example.','Transitions','Link ideas.'],['Explain a hard rule of your favorite game to a beginner.','Clear explanation','Be simple and exact.'],['Write a counterargument: someone disagrees. Respond.','Counterclaim','Show both sides.'],['Describe your perfect weekend. Cut every vague word.','Precise words','Avoid thing, stuff, very.']].forEach(w=>WP.push(w));
+})();
+
+const $=s=>document.querySelector(s),app=$('#app');
+let S=JSON.parse(localStorage.getItem('d10')||'{"days":{},"stats":{},"seen":{},"api":"","write":[],"miss":[]}');S.miss=S.miss||[];
+const save=()=>localStorage.setItem('d10',JSON.stringify(S));
+const today=()=>new Date().toISOString().slice(0,10);
+function streak(){let n=0,d=new Date();while(true){const k=d.toISOString().slice(0,10);if(S.days[k])n++;else if(k!==today())break;d.setDate(d.getDate()-1);if(n>400)break}return n}
+function pick(){const seed=parseInt(today().replace(/-/g,''));const out=[];
+ const rnd=(a,i)=>{const l=Q.map((q,j)=>[q,j]).filter(x=>x[0].a===a).sort((x,y)=>((S.seen[x[1]]||0)-(S.seen[y[1]]||0)||((x[1]*7+seed)%13)-((y[1]*7+seed)%13)));return l[(i*3)%Math.min(l.length,6)][0]};
+ out.push(rnd('read',0),rnd('math',1),rnd('sci',2));
+ const w=['read','math','sci'].map(a=>[a,(S.stats[a]||{c:0,t:0})]).filter(x=>x[1].t>=3).sort((x,y)=>x[1].c/x[1].t-y[1].c/y[1].t)[0];
+ let ids=out.map(q=>Q.indexOf(q));
+ if(S.miss.length){const m=S.miss.shift();if(!ids.includes(m))ids.push(m)}else ids.push(Q.indexOf(rnd(w?w[0]:'read',3)));
+ return ids}
+let sess=null;
+function tab(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));({today:home,write,hacks,iready,prog})[t]()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+const lab={read:'Reading',math:'Math',sci:'Science'};
+function home(){const done=S.days[today()];const w=WORDS[parseInt(today().replace(/-/g,''))%WORDS.length];
+ app.innerHTML=`<h1>Daily 10</h1><div class="sub">About 8 minutes. Build skills for the EOG.</div>
+ <div class="card row"><div><div class="streak">🔥 ${streak()}</div><div class="sub">day streak</div></div><div>${done?'✅ Done today':'Ready?'}</div></div>
+ <div class="card"><span class="tag">Word part</span><h2>${w[0]} = ${w[1]}</h2><div class="sub">Examples: ${w[2]}. Think of one more word.</div></div>
+ <div class="card"><span class="tag">Test tip</span><div class="p">${ALL[parseInt(today().replace(/-/g,''))%ALL.length]}</div></div>
+ <button class="btn" id="go">${done?'Practice again':'Start today\'s round'}</button>`;
+ $('#go').onclick=()=>{sess={ids:pick(),i:0,ok:0};ask()}}
+function ask(){const id=sess.ids[sess.i],q=Q[id];
+ app.innerHTML=`<div class="row sub"><span>Question ${sess.i+1} of ${sess.ids.length}</span><span class="tag">${lab[q.a]}</span></div><div class="bar"><i style="width:${sess.i/sess.ids.length*100}%"></i></div>
+ <div class="card">${q.p?`<div class="p sub" style="margin-bottom:10px">${q.p}</div>`:''}<h2>${q.q}</h2><div id="o"></div><div id="fb"></div></div>`;
+ const o=$('#o');q.o.forEach((t,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>pickAns(i,id);o.appendChild(b)})}
+function pickAns(i,id){const q=Q[id],bs=document.querySelectorAll('.opt');bs.forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add('right');else if(j===i)b.classList.add('wrong')});
+ const ok=i===q.c;S.stats[q.a]=S.stats[q.a]||{c:0,t:0};S.stats[q.a].t++;if(ok){S.stats[q.a].c++;sess.ok++}else if(!S.miss.includes(id))S.miss.push(id);S.seen[id]=(S.seen[id]||0)+1;save();
+ const h=HACKS[q.h];$('#fb').innerHTML=`<p class="p">${ok?'✅ Nice.':'❌ Not quite.'} ${q.e}</p><div class="hack">⚡ <b>${h[0]}:</b> ${h[1]}</div><button class="btn" id="nx">${sess.i+1<sess.ids.length?'Next':'Finish'}</button>`;
+ $('#nx').onclick=()=>{sess.i++;sess.i<sess.ids.length?ask():finish()}}
+function finish(){S.days[today()]=1;save();app.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:54px">🏀</div><h1>${sess.ok} of ${sess.ids.length}</h1><div class="sub">Streak: ${streak()} days</div><button class="btn" id="w">Do today's writing</button><button class="btn ghost" id="h">Done</button></div>`;$('#w').onclick=()=>tab('write');$('#h').onclick=()=>tab('today')}
+function write(){const wk=Math.floor((Date.now()/864e5)/3)%WP.length,p=WP[wk];
+ app.innerHTML=`<h1>Write</h1><div class="sub">2 to 3 minutes. Short and sharp.</div><div class="card"><span class="tag">Move for now</span><h2>${p[1]}</h2><div class="sub">${p[2]}</div></div>
+ <div class="card"><h2>${p[0]}</h2><textarea id="t" rows="5" placeholder="Type here..."></textarea><button class="btn" id="fbk">Get feedback</button><div id="r" class="p" style="margin-top:12px"></div></div>
+ <div class="card"><div class="sub">AI feedback service address (parent sets once)</div><input id="api" value="${S.api||''}" placeholder="https://your-worker.workers.dev"><button class="btn ghost" id="sv">Save</button></div>`;
+ $('#sv').onclick=()=>{S.api=$('#api').value.trim();save()};
+ $('#fbk').onclick=async()=>{const t=$('#t').value.trim();if(t.length<10){$('#r').textContent='Write a bit more first.';return}
+  $('#r').textContent='Thinking...';let out=null;
+  if(S.api){try{const r=await fetch(S.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:p[0],move:p[1],text:t})});out=(await r.json()).feedback}catch(e){}}
+  if(!out)out=local(t,p);S.write.push({d:today(),n:t.split(/\s+/).length});save();$('#r').textContent=out}}
+function local(t,p){const w=t.split(/\s+/),s=t.split(/[.!?]+/).filter(x=>x.trim());const vague=['good','bad','very','really','thing','stuff','nice','got'].filter(v=>new RegExp('\\b'+v+'\\b','i').test(t));
+ const L=[];L.push(`📏 ${w.length} words in ${s.length} sentences (avg ${Math.round(w.length/Math.max(1,s.length))} words each).`);
+ if(vague.length)L.push(`🔧 Swap vague words: ${vague.join(', ')}. Try something more exact.`);else L.push('✅ Strong word choice. No vague words found.');
+ if(!/\b(because|for example|for instance|although|while|since)\b/i.test(t))L.push('💡 Add a reason or example with "because" or "for example".');
+ if(s.length>2&&w.length/s.length<9)L.push('💡 Combine two short sentences into one with "while" or "although".');
+ L.push(`🎯 Your move: ${p[1]}. ${p[2]}`);return L.join('\n')}
+function hacks(){app.innerHTML=`<h1>Hack deck</h1><div class="sub">Tap to flip.</div>`+Object.values(HACKS).map(h=>`<div class="card" onclick="var x=this.querySelector('.hack');x.style.display=x.style.display=='none'?'block':'none'"><h2>⚡ ${h[0]}</h2><div class="hack" style="display:none">${h[1]}</div></div>`).join('')+`<div class="card"><h2>General tips</h2><div class="p">${ALL.map(a=>'• '+a).join('\n')}</div></div>`}
+function iready(){app.innerHTML=`<h1>i-Ready game plan</h1><div class="card"><div class="p">• Take your time. Rushing lowers your score.\n• Read every question fully.\n• If you truly don't know, use "I don't know" instead of a wild guess. It adapts to your level.\n• Use scratch paper for math.\n• Use word-part clues on vocabulary.\n• Take your allowed break.\n• Do your best. It is a snapshot, not a grade.</div></div>`}
+function prog(){const r=Object.keys(lab).map(a=>{const s=S.stats[a]||{c:0,t:0},p=s.t?Math.round(s.c/s.t*100):0;return `<div class="card"><div class="row"><h2>${lab[a]}</h2><b>${p}%</b></div><div class="bar"><i style="width:${p}%"></i></div><div class="sub">${s.c} of ${s.t} correct. Goal: 90%</div></div>`}).join('');
+ app.innerHTML=`<h1>Progress</h1><div class="card"><div class="streak">🔥 ${streak()}</div><div class="sub">${Object.keys(S.days).length} days completed. ${S.write.length} writing entries. ${Q.length} questions in bank.</div></div>${r}`}
+home();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
